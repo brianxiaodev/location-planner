@@ -32,8 +32,13 @@ services:
     volumes:
       - ./apps/api:/app
 
+    env_file:
+      - ./apps/api/.env
+
     environment:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/location_app
+      JWT_SECRET: dev_jwt_secret_change_me
+      CLIENT_URL: http://localhost:5173
 
     command: npm run dev
 
