@@ -1,0 +1,62 @@
+services:
+
+  web:
+    build:
+      context: ./apps/web
+
+    container_name: location-web
+
+    ports:
+      - "5173:5173"
+
+    volumes:
+      - ./apps/web:/app
+
+    environment:
+      VITE_API_URL: http://localhost:3001
+
+    command: npm run dev -- --host
+
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: ./apps/api
+
+    container_name: location-api
+
+    ports:
+      - "3001:3001"
+
+    volumes:
+      - ./apps/api:/app
+
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/location_app
+
+    command: npm run dev
+
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgis/postgis:16-3.4
+
+    container_name: location-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: location_app
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
